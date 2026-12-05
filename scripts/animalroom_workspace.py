@@ -11,12 +11,13 @@ import json
 import math
 import time
 
-from PySide6.QtCore import QThread, Signal, Qt
+from PySide6.QtCore import QThread, Signal, Qt, QTimer
 from PySide6.QtGui import QImage
 from PySide6.QtWidgets import QScrollArea, QGroupBox, QVBoxLayout, QPushButton, QLabel
 
 from animalroom_workspace_tools import WorkspaceTools
 from viewer_performance import FrameTimings
+from twin_measurement_stream import LatestMeasurements
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -69,7 +70,9 @@ class FacilityWorkspace(WorkspaceTools):
         self.run = None
         self.previewing = False
         self.job = None
-        self.measurement_job = None
+        self.measurement_stream = LatestMeasurements(snapshot_reader, image_reader, telemetry_dir)
+        self.measurement_sequence = 0
+        self.measurement_presented = {}
         self.timings = FrameTimings()
         self.render_interval = 1./15.
         self.render_cost = 0.
@@ -162,6 +165,10 @@ class FacilityWorkspace(WorkspaceTools):
         from animalroom_agent_ui import FacilityAgentController
         self.agent_assist = FacilityAgentController(self)
         self.panel.layout().addWidget(self.agent_assist.panel)
+        self.measurement_stream.start()
+        self.measurement_timer = QTimer(window)
+        self.measurement_timer.timeout.connect(lambda: self.refresh_measurements(time.monotonic()))
+        self.measurement_timer.start(50)
 
     def navigate_role(self, index):
         """Navigate the active context without stopping or replacing a mission."""
@@ -831,18 +838,26 @@ class FacilityWorkspace(WorkspaceTools):
                 'execution_environment': self.execution.report() if hasattr(self, 'execution') else None,
                 'display_error': self.display_error,
                 'performance': self.timings.report(),
+                'measured_stream': self.measurement_stream.report(),
+                'measured_images_presented': dict(self.measurement_presented),
                 'render_target_hz': 1./self.render_interval,
                 'camera_framing': getattr(self, 'camera_framing', None),
                 'status': self.run.status() if self.run else None}
 
     def refresh_measurements(self, now):
-        # The Data page and workspace strip share one cached snapshot/worker.
-        # Studio supplies its strip from its existing telemetry loop instead.
+        # Collection is independent of render/Qt scheduling, and the timer only
+        # consumes the newest complete result. It cannot build a frame backlog.
         if self.closing:
             return
         data_visible = self.modalities.isVisible()
         strip_visible = self._measured_strip_visible()
         if not (data_visible or strip_visible or self.active and hasattr(self, 'execution_assist')):
+            return
+        sequence, result = self.measurement_stream.latest()
+        if result is not None and sequence != self.measurement_sequence:
+            self.measurement_sequence = sequence
+            self._accept_measurements(result)
+            self.last_measurement_display = now
             return
         # A slow reader must not freeze the previous frame's Fresh badge. Age
         # the cached source timestamps locally, even while its worker is busy.
@@ -853,37 +868,16 @@ class FacilityWorkspace(WorkspaceTools):
             if strip_visible:
                 self._forward_measured_strip()
             self.last_measurement_display = now
-        if (self.snapshot_reader is None or
-                self.measurement_job is not None or now-self.last_measurement < .5):
-            return
-        self.last_measurement = now
-        previous_images, previous_versions = dict(self.measured_images), dict(self.measured_versions)
-        job = _Job(lambda: self._read_measurements(previous_images, previous_versions), self.window)
-        self.measurement_job = job
-        def ready(value):
-            if not self.closing:
-                self._accept_measurements(value)
-        def failed(message):
-            if not self.closing:
-                self._accept_measurements(({'error': message}, {}, {}, 0.))
-        def retire():
-            if self.measurement_job is job:
-                self.measurement_job = None
-        job.result.connect(ready)
-        job.failed.connect(failed)
-        job.finished.connect(retire)
-        job.finished.connect(job.deleteLater)
-        job.start()
 
     def close(self):
         self.closing = True
+        self.measurement_timer.stop()
         if hasattr(self, 'execution'):
             self.execution.close()
+        self.measurement_stream.close()
         if hasattr(self, 'agent_assist'):
             self.agent_assist.close()
         self.stop()
         if self.job and self.job.isRunning():
             self.job.wait()
-        if self.measurement_job and self.measurement_job.isRunning():
-            self.measurement_job.wait()
         self._release_scene()

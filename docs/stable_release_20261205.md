@@ -1,6 +1,6 @@
 # Dengo 稳定软件快照 · 2026-12-05
 
-仓库：<https://github.com/On-The-Ways/Dengo>（私有）  
+仓库：<https://github.com/On-The-Ways/Dengo>（公开；所有者 On-The-Ways 可读写，其他直接写入者须获协作者授权）
 稳定分支：`stable/dengo-2026-12-05`  
 版本标签：`stable-2026-12-05`
 

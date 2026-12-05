@@ -235,38 +235,22 @@ class WorkspaceTools:
 
     def _read_measurements(self, previous_images, previous_versions):
         """Worker-safe read/decode. QPixmap/widget work stays on the GUI thread."""
-        started = time.perf_counter()
-        try:
-            snapshot = self.snapshot_reader()
-            decoded, versions = {}, {}
-            refs = snapshot.get('image_refs', {})
-            for key, source in (('left', 'left'), ('depth_left', 'depth_left'),
-                                ('depth', 'depth'), ('thermal', 'thermal')):
-                info = refs.get(source, {})
-                if info.get('valid') is not True or self.image_reader is None:
-                    continue
-                digest = info.get('sha256')
-                try:
-                    if digest and digest == previous_versions.get(key) and key in previous_images:
-                        decoded[key] = previous_images[key]
-                    else:
-                        image = QImage.fromData(self.image_reader(info, self.telemetry_dir))
-                        if image.isNull():
-                            raise ValueError('Invalid image data')
-                        decoded[key] = image
-                    versions[key] = digest
-                except (OSError, ValueError, TypeError):
-                    continue
-            return snapshot, decoded, versions, time.perf_counter()-started
-        except (OSError, ValueError, TypeError, KeyError) as exc:
-            return {'error': str(exc)}, {}, {}, time.perf_counter()-started
+        from twin_measurement_stream import read_measurements
+        return read_measurements(self.snapshot_reader, self.image_reader, self.telemetry_dir,
+                                 previous_images, previous_versions)
 
     def _accept_measurements(self, result):
         snapshot, decoded, versions, elapsed = result
+        presented = getattr(self, 'measurement_presented', None)
+        if presented is not None:
+            for key, digest in versions.items():
+                if digest != self.measured_versions.get(key):
+                    presented[key] = presented.get(key, 0)+1
         self.measured_snapshot = snapshot
         self.measured_images, self.measured_versions = decoded, versions
         self.timings.add('telemetry_read_decode', elapsed)
-        self.modalities.set_measured(snapshot, decoded, time.monotonic_ns())
+        if self.modalities.isVisible():
+            self.modalities.set_measured(snapshot, decoded, time.monotonic_ns())
         self._forward_measured_strip()
 
     def _draw_obstacles(self):

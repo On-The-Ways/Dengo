@@ -39,7 +39,7 @@ git submodule update --init --recursive
 python3 scripts/restore_release_dependencies.py --check
 ```
 
-The repository is private; GitHub authentication with repository access is required. The animal-room dependency is pinned to `dualtransparency/innostar-animalroom-sim` commit `10c19679c8c9ff21efa1e45ae65de66c75efb38b`. Do not update it to a moving branch without reviewing adapter compatibility.
+The repository is public at https://github.com/On-The-Ways/Dengo. Anyone can read or clone it; the owner and authorized collaborators can push changes. The animal-room dependency is pinned to `dualtransparency/innostar-animalroom-sim` commit `10c19679c8c9ff21efa1e45ae65de66c75efb38b`. Do not update it to a moving branch without reviewing adapter compatibility.
 
 The exploded whole-robot models are versioned as ordinary files. The model/source resource set is roughly a few hundred megabytes; no individual release file needs Git LFS. Duplicate CAD archives, generated models, recordings, caches and local virtual environments are excluded.
 

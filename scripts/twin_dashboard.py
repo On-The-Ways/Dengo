@@ -551,6 +551,7 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
     from twin_route_library import (reference_pose, make_route_record, place_route_record,
                                     save_route, load_route, list_routes, load_interrupted_route)
     from twin_display_mode import RobotDisplay, DepthLegend
+    from twin_image_presentation import rotate_image
     from twin_modality_strip import ModalityCards
     from twin_display_state import build_display_state, thermal_summary, depth_summary
     from dengo_theme import install_fonts, install_combo_palette, icon as dengo_icon, brand_pixmap
@@ -1525,11 +1526,13 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
             self.thermal.note.setText(thermal['note'])
             ranges=range_summary(data_of(snapshot,'distance'));self.ranges.header.setText(f'四向测距  /  {ranges["count"]}/4 有效');self.ranges.update_rows(ranges['rows']);self.ranges.note.setText(ranges['direction_label'])
             if self.raw.header.isChecked():self.raw_text.setPlainText(json.dumps(snapshot,ensure_ascii=False,indent=2)[:100000])
-        def refresh_images(self):
+        def refresh_images(self, measurements=None):
             # Read double-buffered JPEGs immediately after their metadata, before
             # rendering can stall the Qt thread long enough for paths to rotate.
             refs=dict_value(dict_value(self.snapshot).get('image_refs'));decoded={};versions={}
-            for key in ('left','depth_left','depth','thermal'):
+            if measurements is not None:
+                decoded,versions=dict(measurements[1]),dict(measurements[2])
+            for key in (() if measurements is not None else ('left','depth_left','depth','thermal')):
                 info=dict_value(refs.get(key));digest=info.get('sha256')
                 if not info.get('valid'):continue
                 if digest==self.image_versions.get(key) and self.image_cache.get(key) is not None:
@@ -1537,7 +1540,7 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
                 try:
                     raw=helpers['read_image_bytes'](info,args.telemetry_dir);image=QImage.fromData(raw)
                     if image.isNull():raise ValueError('图像解码失败')
-                    decoded[key]=image;versions[key]=digest
+                    decoded[key]=rotate_image(key,image);versions[key]=digest
                 except (OSError,ValueError):pass
             # Do not pair a new RGB frame with an old/damaged depth frame.
             paired=depth_summary(self.snapshot)['valid'] and all(key in decoded for key in ('depth','depth_left'))
@@ -1610,9 +1613,12 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
                     if now-self.last_trial_read>=.1:self.refresh_trial();self.last_trial_read=now
                 if now-self.last_read>=1/min(10.,args.rate_hz):
                     read_start=time.perf_counter()
+                    measurements=self.facility.measurement_stream.latest()[1] if self.facility is not None else None
                     try:
                         self.social_state,self.social_input=display_control_records(helpers.get('display_control_dir',Path('/run/svtrobo-control')))
-                        snapshot=read_snapshot(args.telemetry_dir,args.mapping);self.last_status=buffer.update(snapshot);self.snapshot=snapshot;self.count+=1;self.odom=self.trail.update(snapshot);self.error=None
+                        snapshot=measurements[0] if measurements is not None else read_snapshot(args.telemetry_dir,args.mapping)
+                        if snapshot.get('error'):raise ValueError(snapshot['error'])
+                        self.last_status=buffer.update(snapshot);self.snapshot=snapshot;self.count+=1;self.odom=self.trail.update(snapshot);self.error=None
                         if self.compiled_program and self.compiled_program.get('reference',{}).get('mapping_sha256')!=snapshot.get('mapping_sha256'):
                             self.invalidate_program_preview();self.trial_local_message='模型映射版本已改变，请重新预览并校验。';self.notice.setText(self.trial_local_message)
                         valid=sum(m.get('valid') is True for m in snapshot['modalities'].values());self.connection.setText(f'● {valid}/{len(snapshot["modalities"])} 数据流')
@@ -1620,8 +1626,9 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
                         self.pose_hint.setText(f'{len(self.last_status.get("updated_joints",[]))} 映射 / {len(self.last_status.get("held_joints",[]))} 保留或未知 · '+base_note)
                     except (OSError,ValueError,TypeError,KeyError) as exc:
                         self.snapshot=invalid_display_snapshot(self.snapshot,'snapshot_read_error');self.odom=self.trail.update(self.snapshot)
+                        measurements=(self.snapshot,{}, {},0.)
                         self.show_error('遥测读取失败，姿态冻结：'+str(exc));self.connection.setText('● 数据读取异常');self.pose_hint.setText('姿态保留 · 当前数据不可用')
-                    self.refresh_images()
+                    self.refresh_images(measurements)
                     self.performance.add('telemetry_and_images',time.perf_counter()-read_start)
                     self.last_read=now
                 if self.mode=='sim' and not self.display_active:self.advance_preview(dt)

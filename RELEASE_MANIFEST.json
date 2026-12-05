@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "stable-2026-12-05",
+  "version": "camera-display-2026-12-05",
   "kind": "dengo_source_snapshot",
   "source_vendor_commit": "1845c5253e7defef8c054525800be8ae17250355",
   "source_history_imported": false,
@@ -18,6 +18,18 @@
       "sha256": "acbae849fce839cd91b1a9f9e01464c98e83c25df70fd88d58cb238995b315ef",
       "bytes": 146,
       "source_modified_for_release": false
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "5ae824caff19d9ef251c1f691e9e96fc59d66b49cc57b16120a17654b3bd8030",
+      "bytes": 302,
+      "source_modified_for_release": true
+    },
+    {
+      "path": ".gitmodules",
+      "sha256": "9e157704b7478e490d840a6febc235a4ce2438fd036729ed7e81775fccad85ff",
+      "bytes": 159,
+      "source_modified_for_release": true
     },
     {
       "path": "2DOFMotors/F103主控板资料/BGC主控使用说明.pdf",
@@ -1086,6 +1098,12 @@
       "sha256": "0e2cb1e2c0be097b78a46b499b35b7e8e4c38a94febb924f013cb14a777e57ca",
       "bytes": 1249,
       "source_modified_for_release": false
+    },
+    {
+      "path": "README.md",
+      "sha256": "5222e59d070902d3727a2611074771ae6b005534226847946e33cb7a321bae02",
+      "bytes": 8727,
+      "source_modified_for_release": true
     },
     {
       "path": "URDF/COLCON_IGNORE",
@@ -2337,8 +2355,8 @@
     },
     {
       "path": "deploy/desktop/svtrobo-touchscreen.desktop.in",
-      "sha256": "5dad44d343d25ec1f5fa0286c088c7721b15d47b65832c29764b4dac8beac45c",
-      "bytes": 299,
+      "sha256": "f721586a898e100831da0fa150b910d1da740809a6755cbe892ccb8ed816c9b3",
+      "bytes": 322,
       "source_modified_for_release": false
     },
     {
@@ -2528,6 +2546,12 @@
       "source_modified_for_release": false
     },
     {
+      "path": "docs/camera_display_fix_20261205.md",
+      "sha256": "8d1aee954188ed16e9ee95a6776dee86f944ed591cd9e941fdf8302f366f82f0",
+      "bytes": 3923,
+      "source_modified_for_release": false
+    },
+    {
       "path": "docs/can_interface_mapping.md",
       "sha256": "8a773e1c66ab5ad996706a8ccb59bce90e4b316ed089f9e8072e3d7362078475",
       "bytes": 4304,
@@ -2603,6 +2627,12 @@
       "path": "docs/release_README.md",
       "sha256": "8f980232609d4695620c88d0347c352644f6ee618d9a263c01dc6163b54ecd09",
       "bytes": 8660,
+      "source_modified_for_release": false
+    },
+    {
+      "path": "docs/release_validation_20261205.json",
+      "sha256": "b8de4901dd83e7c5dabf5a1d858a9a28404f735c828e6071e29780ad2b48c7b9",
+      "bytes": 1133,
       "source_modified_for_release": false
     },
     {
@@ -2709,8 +2739,8 @@
     },
     {
       "path": "docs/stable_release_20261205.md",
-      "sha256": "0d3d3f12e719c3b07152697674b16de772b04df08f6617ce0dc70c5df16c842c",
-      "bytes": 6749,
+      "sha256": "4498d69aea9027e519500a9eae88e968aac7239cb23c6a3e1ef8072a52b73e53",
+      "bytes": 6826,
       "source_modified_for_release": false
     },
     {
@@ -2724,6 +2754,12 @@
       "sha256": "20c5d527193eadeffe337c219e04ae43b06979c85a274dc6ff1d86f030cb3a1e",
       "bytes": 7868,
       "source_modified_for_release": false
+    },
+    {
+      "path": "docs/vendor_chassis_README.md",
+      "sha256": "145b7590c1773b2cfb1b8b6cf86606b9b9d36635d624121b770f028e34ee5ab0",
+      "bytes": 6353,
+      "source_modified_for_release": true
     },
     {
       "path": "docs/升降杆控制协议.md",
@@ -3429,14 +3465,14 @@
     },
     {
       "path": "scripts/animalroom_workspace.py",
-      "sha256": "4ee4bd90c1ddf0d5fc21bbe51cadb2df79a3bccd1f0f36dcc8b5aa5af0f4e083",
-      "bytes": 43419,
+      "sha256": "8a7271b5cde7a9069626fccd75d0f640c8d854ef9416e8ed9018ab9db9c56f59",
+      "bytes": 43317,
       "source_modified_for_release": false
     },
     {
       "path": "scripts/animalroom_workspace_tools.py",
-      "sha256": "f1d1942f9fc95ae5135b97f55d2c6df7b2e0fb7266a68df4b43913020d651c97",
-      "bytes": 18049,
+      "sha256": "879b3530e750710b2040d57345d4d76664b9752ba40e1a84eba8593e42bd22bf",
+      "bytes": 17249,
       "source_modified_for_release": false
     },
     {
@@ -3831,8 +3867,8 @@
     },
     {
       "path": "scripts/set_touchscreen_orientation.sh",
-      "sha256": "a80f4229d73c46ce326ad2af647dd5682b39e94312bd791064a9b7c67c61ab2b",
-      "bytes": 1418,
+      "sha256": "5815201d2b3af83db3a6769780d9dcf0863ef325bac66636a00d4b4b5a7abf01",
+      "bytes": 215,
       "source_modified_for_release": false
     },
     {
@@ -4017,8 +4053,8 @@
     },
     {
       "path": "scripts/twin_dashboard.py",
-      "sha256": "7f18cac9445ec3d997e86aa6c01dec2cc0af7ea0062e87c9dfe6fa2c0817a202",
-      "bytes": 144082,
+      "sha256": "d544f61e4c6fe1aba668e26baf13527d9aeb18de98622b9a636876846f5c7f4a",
+      "bytes": 144678,
       "source_modified_for_release": false
     },
     {
@@ -4031,6 +4067,18 @@
       "path": "scripts/twin_display_state.py",
       "sha256": "77e71eff5296fa95694ea9ef82d100ad02218ac6800e1545968180df41ac085a",
       "bytes": 19665,
+      "source_modified_for_release": false
+    },
+    {
+      "path": "scripts/twin_image_presentation.py",
+      "sha256": "ba54fe9e848a475a0efc7a4e3a6087ddf66bbdcdbc5a720ed24315ee3bf6381f",
+      "bytes": 1549,
+      "source_modified_for_release": false
+    },
+    {
+      "path": "scripts/twin_measurement_stream.py",
+      "sha256": "212497ac2783926fe10162afac601a33073a006279ee117af2b6558e3e5b442b",
+      "bytes": 5963,
       "source_modified_for_release": false
     },
     {
@@ -4103,6 +4151,12 @@
       "path": "scripts/viewer_performance.py",
       "sha256": "9bee6f420ba5b306bf3bcec15f58115c2ebb20c475fedea70c23784cfe190699",
       "bytes": 1126,
+      "source_modified_for_release": false
+    },
+    {
+      "path": "scripts/watch_touchscreen_orientation.py",
+      "sha256": "27a66e15d4f543449b62bad13c7a79f4005f87ece1269f0c58cacafa541f4f91",
+      "bytes": 5256,
       "source_modified_for_release": false
     },
     {
@@ -5636,6 +5690,12 @@
       "source_modified_for_release": false
     },
     {
+      "path": "src/svtrobo_swerve/test/test_touchscreen_orientation.py",
+      "sha256": "93a8ca01eb23a329277f375d8c811f4f491641c78eccb4a183676638fcca6220",
+      "bytes": 4656,
+      "source_modified_for_release": false
+    },
+    {
       "path": "src/svtrobo_swerve/test/test_twin_dashboard.py",
       "sha256": "e41c7d225da7a95c21ce421f962853dcf055af055528ded8e022586ff50ae5fe",
       "bytes": 24635,
@@ -5645,6 +5705,18 @@
       "path": "src/svtrobo_swerve/test/test_twin_display_state.py",
       "sha256": "d6e7c272549b8324646ccf692997505dc8df08b3918f48ed16804092370aa32c",
       "bytes": 17205,
+      "source_modified_for_release": false
+    },
+    {
+      "path": "src/svtrobo_swerve/test/test_twin_image_presentation.py",
+      "sha256": "99741878e17ccf726122d533c96f2de41a97a491cb427b7f9ecae5b418aaba4c",
+      "bytes": 4113,
+      "source_modified_for_release": false
+    },
+    {
+      "path": "src/svtrobo_swerve/test/test_twin_measurement_stream.py",
+      "sha256": "897303728195f050eeb9678f2bbb24f34837e92a58153ad46651c80220966c64",
+      "bytes": 11192,
       "source_modified_for_release": false
     },
     {
@@ -5814,36 +5886,6 @@
       "sha256": "953183ea7f4232c47b27a8197401f42f57dc6b88b693c8e184a7049042729f90",
       "bytes": 2329,
       "source_modified_for_release": false
-    },
-    {
-      "path": "README.md",
-      "sha256": "8f980232609d4695620c88d0347c352644f6ee618d9a263c01dc6163b54ecd09",
-      "bytes": 8660,
-      "source_modified_for_release": true
-    },
-    {
-      "path": "docs/vendor_chassis_README.md",
-      "sha256": "145b7590c1773b2cfb1b8b6cf86606b9b9d36635d624121b770f028e34ee5ab0",
-      "bytes": 6353,
-      "source_modified_for_release": true
-    },
-    {
-      "path": ".gitignore",
-      "sha256": "5ae824caff19d9ef251c1f691e9e96fc59d66b49cc57b16120a17654b3bd8030",
-      "bytes": 302,
-      "source_modified_for_release": true
-    },
-    {
-      "path": ".gitmodules",
-      "sha256": "9e157704b7478e490d840a6febc235a4ce2438fd036729ed7e81775fccad85ff",
-      "bytes": 159,
-      "source_modified_for_release": true
-    },
-    {
-      "path": "docs/release_validation_20261205.json",
-      "sha256": "b8de4901dd83e7c5dabf5a1d858a9a28404f735c828e6071e29780ad2b48c7b9",
-      "bytes": 1133,
-      "source_modified_for_release": false
     }
   ],
   "excluded": [
@@ -5855,5 +5897,6 @@
     "legacy configured password: empty in release copy",
     "cloud API keys and agent private memory"
   ],
-  "validation_scope": "Software snapshot; laboratory physical workflow still requires attended validation"
+  "validation_scope": "Software snapshot; laboratory physical workflow still requires attended validation",
+  "base_version": "stable-2026-12-05"
 }
