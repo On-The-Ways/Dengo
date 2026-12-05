@@ -1,0 +1,3 @@
+[submodule "external/innostar-animalroom-sim"]
+	path = external/innostar-animalroom-sim
+	url = https://github.com/dualtransparency/innostar-animalroom-sim.git
